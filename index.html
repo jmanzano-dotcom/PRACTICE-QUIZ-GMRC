@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Respect Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(#d4f1f4, #75e6da);
+        padding: 20px;
+        text-align: center;
+    }
+
+    #quizBox {
+        width: 70%;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px #555;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+
+    button {
+        padding: 12px 25px;
+        margin-top: 20px;
+        font-size: 18px;
+        cursor: pointer;
+        background: #189ab4;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #05445e;
+        transform: scale(1.05);
+    }
+
+    .choice {
+        display: block;
+        text-align: left;
+        margin: 10px 0;
+        font-size: 18px;
+    }
+
+    /* Progress bar */
+    #progressContainer {
+        width: 100%;
+        background: #eee;
+        height: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        display: none;
+    }
+
+    #progressBar {
+        width: 0%;
+        height: 100%;
+        background: #189ab4;
+        transition: width 0.3s;
+    }
+</style>
+</head>
+<body>
+
+<div id="quizBox">
+    <h2>Respect Quiz</h2>
+
+    <!-- NAME INPUT SCREEN -->
+    <div id="nameScreen">
+        <p>Please enter your name:</p>
+        <input type="text" id="studentName" placeholder="Your Name" style="padding:10px; width:60%; border-radius:10px;">
+        <br><br>
+        <button id="startBtn" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div id="progressContainer">
+        <div id="progressBar"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="questionScreen" style="display:none;">
+        <h3 id="questionText"></h3>
+
+        <label class="choice"><input type="radio" name="choice" value="A"> A. <span id="A"></span></label>
+        <label class="choice"><input type="radio" name="choice" value="B"> B. <span id="B"></span></label>
+        <label class="choice"><input type="radio" name="choice" value="C"> C. <span id="C"></span></label>
+        <label class="choice"><input type="radio" name="choice" value="D"> D. <span id="D"></span></label>
+
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="resultScreen" style="display:none;">
+        <h2 id="resultText"></h2>
+    </div>
+</div>
+
+<!-- SOUND EFFECTS -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+    let studentName = "";
+    let current = 0;
+    let score = 0;
+
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+
+    const quizData = [
+        { q: "Showing respect means ________.", A:"Ignoring others", B:"Treating others kindly", C:"Talking loudly", D:"Making fun of people", ans:"B" },
+        { q: "Where is the FIRST place a child learns respect?", A:"School", B:"Park", C:"Home", D:"Playground", ans:"C" },
+        { q: "“Mano po” is a Filipino gesture used to show ________.", A:"Anger", B:"Fear", C:"Respect to elders", D:"Happiness", ans:"C" },
+        { q: "When someone is talking, you show respect by ________.", A:"Interrupting", B:"Listening carefully", C:"Shouting", D:"Walking away", ans:"B" },
+        { q: "Respecting individual differences means ________.", A:"Making fun of someone who is different", B:"Accepting people as they are", C:"Only choosing friends who look like you", D:"Forcing others to be like you", ans:"B" },
+        { q: "What should you do when you meet your grandparents?", A:"Say “Mano po”", B:"Ignore them", C:"Run away", D:"Shout at them", ans:"A" },
+        { q: "Which action shows respect at home?", A:"Slamming the door", B:"Helping with chores", C:"Yelling at parents", D:"Leaving a mess", ans:"B" },
+        { q: "If your classmate has a different hobby, you should ________.", A:"Laugh at them", B:"Respect their interest", C:"Force them to change", D:"Compare them to others", ans:"B" },
+        { q: "Respecting similarities means ________.", A:"Knowing what you have in common", B:"Fighting about differences", C:"Copying everything others do", D:"Ignoring your classmates", ans:"A" },
+        { q: "When an elder gives advice, the respectful thing to do is ________.", A:"Cover your ears", B:"Listen politely", C:"Argue loudly", D:"Walk away", ans:"B" },
+        { q: "Which example shows disrespect?", A:"Saying “po” and “opo”", B:"Helping a younger sibling", C:"Teasing someone about their looks", D:"Greeting neighbors politely", ans:"C" },
+        { q: "Why do we practice “po” and “opo”?", A:"To show respect", B:"To sound funny", C:"To confuse people", D:"To argue politely", ans:"A" },
+        { q: "If your friend has a disability, what should you do?", A:"Bully them", B:"Avoid them", C:"Respect and help them", D:"Laugh at them", ans:"C" },
+        { q: "Which is a respectful behavior in school?", A:"Listening when the teacher talks", B:"Talking during class", C:"Throwing objects", D:"Disobeying rules", ans:"A" },
+        { q: "Respecting differences in culture means ________.", A:"Making fun of others’ traditions", B:"Learning about and appreciating them", C:"Ignoring them", D:"Saying your culture is better", ans:"B" },
+        { q: "Why is respect important at home?", A:"It builds a peaceful family", B:"It causes arguments", C:"It makes people fight", D:"It creates confusion", ans:"A" },
+        { q: "When should you say “po” or “opo”?", A:"When speaking to elders", B:"When speaking to pets", C:"When speaking to toys", D:"When speaking alone", ans:"A" },
+        { q: "If a classmate is quiet and shy, the respectful thing to do is ________.", A:"Force them to talk", B:"Accept their personality", C:"Tease them", D:"Ignore them", ans:"B" },
+        { q: "Which behavior shows respect for similarities?", A:"Saying “We both like drawing!”", B:"Arguing about hobbies", C:"Telling others they must like what you like", D:"Comparing negatively", ans:"A" },
+        { q: "Respect starts at home when children ________.", A:"Fight with siblings", B:"Follow rules and show kindness", C:"Disobey parents", D:"Break things on purpose", ans:"B" }
+    ];
+
+    function startQuiz() {
+        studentName = document.getElementById("studentName").value;
+        if(studentName.trim() === "") {
+            alert("Please enter your name first.");
+            return;
+        }
+
+        document.getElementById("nameScreen").style.display = "none";
+        document.getElementById("questionScreen").style.display = "block";
+        document.getElementById("progressContainer").style.display = "block";
+
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        let q = quizData[current];
+
+        document.getElementById("questionText").innerText = (current+1) + ". " + q.q;
+        document.getElementById("A").innerText = q.A;
+        document.getElementById("B").innerText = q.B;
+        document.getElementById("C").innerText = q.C;
+        document.getElementById("D").innerText = q.D;
+
+        document.getElementsByName("choice").forEach(c => c.checked = false);
+
+        document.getElementById("progressBar").style.width = ((current / quizData.length) * 100) + "%";
+    }
+
+    function nextQuestion() {
+        let selected = document.querySelector('input[name="choice"]:checked');
+        if (!selected) {
+            alert("Please select an answer.");
+            return;
+        }
+
+        if (selected.value === quizData[current].ans) {
+            score++;
+            correctSound.play();
+        } else {
+            wrongSound.play();
+        }
+
+        current++;
+
+        if (current < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("questionScreen").style.display = "none";
+        document.getElementById("progressContainer").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+
+        document.getElementById("resultText").innerText =
+            "Congratulations " + studentName + "! You scored " + score + " out of " + quizData.length + ".";
+    }
+</script>
+
+</body>
+</html>
